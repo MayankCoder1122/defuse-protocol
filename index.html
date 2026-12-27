@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Defuse Protocol - Bomb Defusal Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="wrapper">
+        <header class="top-bar">
+            <div class="title-area">
+                <span id="statusDot" class="status-dot"></span>
+                <div>
+                    <h1>DEFUSE PROTOCOL</h1>
+                    <p class="subtitle">Interactive Bomb Defusal Game</p>
+                </div>
+            </div>
+            <button type="button" id="toggleRulesBtn" class="small-btn hidden" onclick="toggleRules()">Hide Rules</button>
+        </header>
+
+        <!-- Start / Setup Screen -->
+        <section id="setupScreen" class="panel setup-panel">
+            <h2>Mission Setup</h2>
+            <p class="desc">
+                Disarm all three security modules before the countdown timer reaches zero.
+                Three wrong moves will detonate the device.
+            </p>
+
+            <form id="setupForm" novalidate>
+                <div class="form-group">
+                    <label for="playerName">Player Name</label>
+                    <input type="text" id="playerName" placeholder="Enter your name (e.g., Rohan)" autocomplete="off">
+                    <span id="nameError" class="error-text"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="difficulty">Difficulty Level</label>
+                    <select id="difficulty">
+                        <option value="">-- Select Difficulty --</option>
+                        <option value="easy">Easy (90 Seconds)</option>
+                        <option value="medium">Medium (60 Seconds)</option>
+                        <option value="hard">Hard (45 Seconds)</option>
+                    </select>
+                    <span id="diffError" class="error-text"></span>
+                </div>
+
+                <button type="submit" class="primary-btn">Start Game</button>
+            </form>
+        </section>
+
+        <!-- Main Game Screen -->
+        <section id="gameScreen" class="hidden">
+            <!-- Top Info Bar -->
+            <div class="hud-grid">
+                <div class="hud-box">
+                    <span class="hud-label">PLAYER</span>
+                    <span id="hudPlayer" class="hud-value">-</span>
+                </div>
+                <div class="hud-box">
+                    <span class="hud-label">SERIAL NUMBER</span>
+                    <span id="hudSerial" class="hud-value serial-text">-</span>
+                </div>
+                <div class="hud-box">
+                    <span class="hud-label">TIME LEFT</span>
+                    <span id="timerText" class="hud-value timer-text">01:00</span>
+                </div>
+                <div class="hud-box">
+                    <span class="hud-label">STRIKES</span>
+                    <div class="strike-row">
+                        <span id="strike1" class="strike-led"></span>
+                        <span id="strike2" class="strike-led"></span>
+                        <span id="strike3" class="strike-led"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disarm Rules Guide -->
+            <div id="rulesBox" class="rules-box">
+                <h3>Disarm Rules</h3>
+                <ul>
+                    <li><strong>1. Wire Panel:</strong> Check the Serial Number.
+                        If the <em>last digit is even</em> and the <em>first letter is a vowel (A, E, I, O, U)</em>, cut <strong>Red</strong>.
+                        Else if the <em>last digit is even</em>, cut <strong>Blue</strong>.
+                        Else if the <em>first digit is 5 or higher</em>, cut <strong>Yellow</strong>.
+                        Otherwise, cut <strong>Green</strong>.
+                    </li>
+                    <li><strong>2. Override PIN:</strong> Reverse the last 4 digits of the Serial Number and enter the PIN using the keypad or keyboard.</li>
+                    <li><strong>3. Voltage Stabilizer:</strong> Click <strong>Lock Voltage</strong> (or press Spacebar) twice while the white needle is inside the green safe zone.</li>
+                </ul>
+            </div>
+
+            <!-- Three Interactive Modules -->
+            <div class="modules-grid">
+
+                <!-- Module 1: Wire Panel -->
+                <div id="mod1Card" class="module-card">
+                    <div class="module-top">
+                        <h3>1. Wire Panel</h3>
+                        <span id="mod1Badge" class="badge">ARMED</span>
+                    </div>
+                    <p class="mod-desc">Click one wire to cut it based on the serial number.</p>
+
+                    <div class="wire-box">
+                        <button type="button" id="wire-red" class="wire-item" onclick="cutWire('red')">
+                            <span class="pin-end"></span>
+                            <span class="wire-line wire-red">
+                                <span class="wire-part left"></span>
+                                <span class="wire-cut-gap">
+                                    <span class="copper"></span>
+                                    <span class="copper"></span>
+                                </span>
+                                <span class="wire-part right"></span>
+                            </span>
+                            <span class="wire-name">RED</span>
+                            <span class="pin-end"></span>
+                        </button>
+
+                        <button type="button" id="wire-blue" class="wire-item" onclick="cutWire('blue')">
+                            <span class="pin-end"></span>
+                            <span class="wire-line wire-blue">
+                                <span class="wire-part left"></span>
+                                <span class="wire-cut-gap">
+                                    <span class="copper"></span>
+                                    <span class="copper"></span>
+                                </span>
+                                <span class="wire-part right"></span>
+                            </span>
+                            <span class="wire-name">BLUE</span>
+                            <span class="pin-end"></span>
+                        </button>
+
+                        <button type="button" id="wire-yellow" class="wire-item" onclick="cutWire('yellow')">
+                            <span class="pin-end"></span>
+                            <span class="wire-line wire-yellow">
+                                <span class="wire-part left"></span>
+                                <span class="wire-cut-gap">
+                                    <span class="copper"></span>
+                                    <span class="copper"></span>
+                                </span>
+                                <span class="wire-part right"></span>
+                            </span>
+                            <span class="wire-name">YELLOW</span>
+                            <span class="pin-end"></span>
+                        </button>
+
+                        <button type="button" id="wire-green" class="wire-item" onclick="cutWire('green')">
+                            <span class="pin-end"></span>
+                            <span class="wire-line wire-green">
+                                <span class="wire-part left"></span>
+                                <span class="wire-cut-gap">
+                                    <span class="copper"></span>
+                                    <span class="copper"></span>
+                                </span>
+                                <span class="wire-part right"></span>
+                            </span>
+                            <span class="wire-name">GREEN</span>
+                            <span class="pin-end"></span>
+                        </button>
+                    </div>
+                    <p id="mod1Msg" class="mod-msg"></p>
+                </div>
+
+                <!-- Module 2: Override PIN -->
+                <div id="mod2Card" class="module-card">
+                    <div class="module-top">
+                        <h3>2. Override PIN</h3>
+                        <span id="mod2Badge" class="badge">ARMED</span>
+                    </div>
+                    <p class="mod-desc">Enter the reversed 4-digit serial code.</p>
+
+                    <input type="text" id="pinInput" class="pin-display" maxlength="6" placeholder="----" autocomplete="off">
+                    <span id="pinError" class="error-text"></span>
+
+                    <div id="keypad" class="keypad">
+                        <button type="button" class="key-btn" onclick="pressKey('1')">1</button>
+                        <button type="button" class="key-btn" onclick="pressKey('2')">2</button>
+                        <button type="button" class="key-btn" onclick="pressKey('3')">3</button>
+                        <button type="button" class="key-btn" onclick="pressKey('4')">4</button>
+                        <button type="button" class="key-btn" onclick="pressKey('5')">5</button>
+                        <button type="button" class="key-btn" onclick="pressKey('6')">6</button>
+                        <button type="button" class="key-btn" onclick="pressKey('7')">7</button>
+                        <button type="button" class="key-btn" onclick="pressKey('8')">8</button>
+                        <button type="button" class="key-btn" onclick="pressKey('9')">9</button>
+                        <button type="button" class="key-btn key-util" onclick="clearPin()">CLR</button>
+                        <button type="button" class="key-btn" onclick="pressKey('0')">0</button>
+                        <button type="button" class="key-btn key-util" onclick="deletePin()">DEL</button>
+                    </div>
+
+                    <button type="button" id="verifyPinBtn" class="action-btn" onclick="verifyPin()">Verify PIN</button>
+                    <p id="mod2Msg" class="mod-msg"></p>
+                </div>
+
+                <!-- Module 3: Voltage Stabilizer -->
+                <div id="mod3Card" class="module-card">
+                    <div class="module-top">
+                        <h3>3. Voltage Stabilizer</h3>
+                        <span id="mod3Badge" class="badge">ARMED</span>
+                    </div>
+                    <p class="mod-desc">Lock the needle in the green zone twice (Click or Space).</p>
+
+                    <div class="lock-status">
+                        <span>Locks: <strong id="lockCount">0 / 2</strong></span>
+                        <div class="lock-dots">
+                            <span id="lockDot1" class="lock-dot"></span>
+                            <span id="lockDot2" class="lock-dot"></span>
+                        </div>
+                    </div>
+
+                    <div class="voltage-panel">
+                        <div class="meter-scale">
+                            <span>0V</span>
+                            <span>50V</span>
+                            <span>100V</span>
+                        </div>
+                        <div class="meter-track">
+                            <div class="safe-zone"></div>
+                            <div id="voltageNeedle" class="voltage-needle"></div>
+                        </div>
+                        <p class="voltage-readout">Signal: <strong id="voltageValue">0 V</strong></p>
+                    </div>
+
+                    <button type="button" id="lockVoltageBtn" class="action-btn amber-btn" onclick="lockVoltage()">Lock Voltage</button>
+                    <p id="mod3Msg" class="mod-msg"></p>
+                </div>
+
+            </div>
+
+            <!-- Activity Log -->
+            <div class="log-panel">
+                <h4>Activity Log</h4>
+                <ul id="eventLog"></ul>
+            </div>
+        </section>
+
+        <!-- Result Screen -->
+        <section id="resultScreen" class="panel setup-panel hidden">
+            <h2 id="resultHeading">MISSION RESULT</h2>
+            <p id="resultText" class="desc"></p>
+
+            <table class="result-table">
+                <tr>
+                    <th>Player Name</th>
+                    <td id="resPlayer">-</td>
+                </tr>
+                <tr>
+                    <th>Difficulty</th>
+                    <td id="resDiff">-</td>
+                </tr>
+                <tr>
+                    <th>Serial Number</th>
+                    <td id="resSerial" class="mono">-</td>
+                </tr>
+                <tr>
+                    <th>Time Remaining</th>
+                    <td id="resTime" class="mono">-</td>
+                </tr>
+                <tr>
+                    <th>Modules Defused</th>
+                    <td id="resModules">-</td>
+                </tr>
+                <tr>
+                    <th>Strikes</th>
+                    <td id="resStrikes">-</td>
+                </tr>
+            </table>
+
+            <div class="result-buttons">
+                <button type="button" class="primary-btn" onclick="startGame()">Play Again</button>
+                <button type="button" class="outline-btn" onclick="goHome()">Change Settings</button>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            Developed by [MAYANK CHAUHAN] | IWT Assignment–2
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
